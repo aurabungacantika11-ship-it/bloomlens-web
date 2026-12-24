@@ -318,7 +318,26 @@ tr.doubt{background:rgba(255,216,77,.12)}
   .pad{padding:18px}
   .hero{padding:22px 16px 20px}
 }
-</style>
+
+/* ===== v3 revisi ===== */
+.pagehead{padding:4px 4px 0}
+.pagehead h1{font-size:clamp(24px,3vw,36px);line-height:1.1;font-weight:700;letter-spacing:-.025em;color:var(--tinta);max-width:26ch;margin:0 0 8px}
+.pagehead .lede{margin:0;max-width:64ch;color:var(--muted)}
+.hero{padding:22px 28px 20px}
+.step .tg{top:12px;right:10px;bottom:auto}
+.step .vb,.step .nm{overflow-wrap:anywhere}
+.step .vb{font-size:clamp(9.5px,.9vw,11px)}
+@media (max-width:900px){.pagehead{padding:2px 2px 0}.hero{padding:18px 14px 16px}}
+
+.about{padding:16px 22px}
+.about h2{font-size:16px;margin:0 0 6px;color:var(--tinta)}
+.about p{margin:0;font-size:14px;line-height:1.55;color:var(--muted);max-width:78ch}
+.about details{border-top:1px solid #e3e9ee;margin-top:0}.about details:first-of-type{margin-top:4px}
+.about summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--tinta);padding:10px 0}
+.about summary:focus-visible{outline:2px solid var(--tinta);outline-offset:3px;border-radius:4px}
+.about details p{margin:0 0 12px}
+@media (max-width:900px){.about{padding:14px 16px}}
+.cpwrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}.cpwrap .plain{font-size:13px;padding:7px 14px}</style>
 </head>
 <body>
 
@@ -330,13 +349,13 @@ tr.doubt{background:rgba(255,216,77,.12)}
   </div>
   <div class="me">
     <span class="av" aria-hidden="true">K</span>
-    <div><b>Hi, Keyra!</b><span class="mesub">Periksa capaian pembelajaran dengan taksonomi Bloom, L2 sampai L6</span></div>
+    <div><b>Keyra</b><span class="mesub">Proyek akhir AI Engineering Batch 14</span></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Bagian aplikasi" aria-orientation="vertical">
       <button role="tab" id="t-single" aria-selected="true" aria-controls="p-single"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span class="lg">Periksa kalimat</span><span class="sh" aria-hidden="true">Periksa</span></button>
       <button role="tab" id="t-batch" aria-selected="false" aria-controls="p-batch" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lg">Audit mata kuliah</span><span class="sh" aria-hidden="true">Audit</span></button>
       <button role="tab" id="t-mirror" aria-selected="false" aria-controls="p-mirror" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="10" rx="6" ry="7.5"/><path d="M12 17.5V22M9 22h6"/></svg><span class="lg">Cermin</span><span class="sh" aria-hidden="true">Cermin</span></button>
-      <button role="tab" id="t-load" aria-selected="false" aria-controls="p-load" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Beban</span><span class="sh" aria-hidden="true">Beban</span></button>
+      <button role="tab" id="t-load" aria-selected="false" aria-controls="p-load" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Beban berpikir</span><span class="sh" aria-hidden="true">Beban</span></button>
       <button role="tab" id="t-model" aria-selected="false" aria-controls="p-model" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span class="lg">Model dan batasan</span><span class="sh" aria-hidden="true">Model</span></button>
   </nav>
   <p class="privacy"><b>Berjalan di browser</b>Kalimatmu tidak dikirim ke server mana pun.</p>
@@ -349,18 +368,14 @@ tr.doubt{background:rgba(255,216,77,.12)}
 
   <!-- ============ PERIKSA KALIMAT ============ -->
   <section id="p-single" role="tabpanel" aria-labelledby="t-single" style="display:grid;gap:20px">
-    <div class="card hero">
-      <h1>Kalimat capaianmu berdiri di anak tangga yang mana?</h1>
-      <p class="lede">Tempel satu kalimat di kotak bawah. Tangga membaca kata kerjanya lalu menyala di level yang terbaca. Perhitungan berjalan di browser, kalimatmu tidak dikirim ke mana pun.</p>
-      <div class="stair" id="stair" role="img" aria-label="Tangga level Bloom L2 sampai L6. Belum ada kalimat yang dibaca.">
-        <div class="step" data-h="2" data-l="2" style="--c:var(--l2);--ct:var(--l2t)"><div class="n">L2</div><div><div class="nm">Memahami</div><div class="vb">menjelaskan</div></div><span class="tg">target</span></div>
-        <div class="step" data-h="3" data-l="3" style="--c:var(--l3);--ct:var(--l3t)"><div class="n">L3</div><div><div class="nm">Menerapkan</div><div class="vb">menerapkan</div></div><span class="tg">target</span></div>
-        <div class="step" data-h="4" data-l="4" style="--c:var(--l4);--ct:var(--l4t)"><div class="n">L4</div><div><div class="nm">Menganalisis</div><div class="vb">menganalisis</div></div><span class="tg">target</span></div>
-        <div class="step" data-h="5" data-l="5" style="--c:var(--l5);--ct:var(--l5t)"><div class="n">L5</div><div><div class="nm">Mengevaluasi</div><div class="vb">mengevaluasi</div></div><span class="tg">target</span></div>
-        <div class="step" data-h="6" data-l="6" style="--c:var(--l6);--ct:var(--l6t)"><div class="n">L6</div><div><div class="nm">Mencipta</div><div class="vb">merancang</div></div><span class="tg">target</span></div>
-        <div class="lens" id="lens" aria-hidden="true"><span id="lensTxt">terbaca di sini</span></div>
-      </div>
-      <p class="stairnote" id="stairNote" aria-hidden="true">Belum ada kalimat. Coba salah satu contoh atau ketik kalimatmu.</p>
+    <div class="pagehead"><h1>Kalimat capaianmu berdiri di anak tangga yang mana?</h1>
+      <p class="lede">Tempel satu rumusan CPMK (Indonesia, Inggris, atau campuran). Dihitung di browser, teks tidak dikirim ke server.</p></div>
+    <div class="card pad about">
+      <h2>Tentang BloomLens</h2>
+      <details><summary>Apa dasarnya</summary><p>Taksonomi Bloom adalah kerangka yang membagi kemampuan berpikir ke enam jenjang, dari mengingat sampai mencipta (revisi Anderson dan Krathwohl, 2001). BloomLens membaca level L2 sampai L6: memahami, menerapkan, menganalisis, mengevaluasi, mencipta.</p></details>
+      <details><summary>Kenapa penting</summary><p>Setiap mata kuliah punya capaian pembelajaran (CPMK), yaitu kalimat tentang apa yang harus bisa dilakukan mahasiswa. Kata kerjanya menentukan tuntutan berpikir: "menjelaskan" berbeda dari "merancang". Kalau kata kerjanya tidak sesuai niat dosen, soal dan tugas ikut melenceng.</p></details>
+      <details><summary>Bagaimana membantu dosen</summary><p>BloomLens menunjukkan level tiap kalimat, jadi dosen cepat melihat apakah rumusannya sesuai target dan apakah satu mata kuliah terlalu banyak berisi level rendah.</p></details>
+      <details><summary>Batasan alat ini</summary><p>Model dilatih dari 910 capaian mata kuliah AI di 19 institusi dan hanya membaca teks kalimat. Ini alat bantu, bukan penilai akhir, dan keputusan tetap di dosen.</p></details>
     </div>
     <div class="card pad">
       <div class="head">
@@ -376,18 +391,18 @@ tr.doubt{background:rgba(255,216,77,.12)}
         </div>
       </div>
       <div class="field">
-        <label for="cpmk">Teks capaian pembelajaran</label>
-        <textarea id="cpmk" rows="3">Mahasiswa mampu menjelaskan kelebihan dan kekurangan tiga algoritma klasifikasi serta memilih yang paling tepat.</textarea>
+        <label for="cpmk">Rumusan CPMK / CLO</label>
+        <textarea id="cpmk" rows="3" placeholder="Contoh: Mahasiswa mampu menjelaskan konsep dasar basis data relasional."></textarea>
       </div>
       <div class="formgrid">
         <div class="field">
           <label for="target">Level yang kamu targetkan (boleh dikosongkan)</label>
           <select id="target">
-            <option value="">Tidak ditentukan</option>
+            <option value="" selected>Tidak ditentukan</option>
             <option value="2">L2 Memahami</option>
             <option value="3">L3 Menerapkan</option>
             <option value="4">L4 Menganalisis</option>
-            <option value="5" selected>L5 Mengevaluasi</option>
+            <option value="5">L5 Mengevaluasi</option>
             <option value="6">L6 Mencipta</option>
           </select>
         </div>
@@ -399,6 +414,17 @@ tr.doubt{background:rgba(255,216,77,.12)}
       <p class="msg" id="msg" role="alert"></p>
     </div>
 
+    <div class="card hero">
+      <div class="stair" id="stair" role="img" aria-label="Tangga level Bloom L2 sampai L6. Belum ada kalimat yang dibaca.">
+        <div class="step" data-h="2" data-l="2" style="--c:var(--l2);--ct:var(--l2t)"><div class="n">L2</div><div><div class="nm">Memahami</div><div class="vb">menjelaskan</div></div><span class="tg">target</span></div>
+        <div class="step" data-h="3" data-l="3" style="--c:var(--l3);--ct:var(--l3t)"><div class="n">L3</div><div><div class="nm">Menerapkan</div><div class="vb">menerapkan</div></div><span class="tg">target</span></div>
+        <div class="step" data-h="4" data-l="4" style="--c:var(--l4);--ct:var(--l4t)"><div class="n">L4</div><div><div class="nm">Menganalisis</div><div class="vb">menganalisis</div></div><span class="tg">target</span></div>
+        <div class="step" data-h="5" data-l="5" style="--c:var(--l5);--ct:var(--l5t)"><div class="n">L5</div><div><div class="nm">Mengevaluasi</div><div class="vb">mengevaluasi</div></div><span class="tg">target</span></div>
+        <div class="step" data-h="6" data-l="6" style="--c:var(--l6);--ct:var(--l6t)"><div class="n">L6</div><div><div class="nm">Mencipta</div><div class="vb">merancang</div></div><span class="tg">target</span></div>
+        <div class="lens" id="lens" aria-hidden="true"><span id="lensTxt">terbaca di sini</span></div>
+      </div>
+      <p class="stairnote" id="stairNote" aria-hidden="true">Belum ada kalimat. Coba salah satu contoh atau tulis rumusanmu.</p>
+    </div>
     <div class="card pad" id="result" aria-live="polite"></div>
   </section>
 
@@ -416,7 +442,7 @@ tr.doubt{background:rgba(255,216,77,.12)}
         </div>
       </div>
       <label class="fl" for="batch">Daftar capaian pembelajaran</label>
-      <textarea id="batch" rows="6"></textarea>
+      <textarea id="batch" rows="6" placeholder="Tempel satu capaian per baris, atau tekan Isi contoh mata kuliah."></textarea>
       <div class="upnote" id="upnote" hidden></div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:14px">
         <label class="opt"><input type="checkbox" id="strip" checked> Hapus awalan nomor atau label, misalnya "CPMK-1:"</label>
@@ -435,7 +461,7 @@ tr.doubt{background:rgba(255,216,77,.12)}
     <div class="card pad" style="padding:18px 20px">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)">
         <span style="font-weight:500;color:var(--ink)">Sebaran level mata kuliah</span>
-        <span class="num">Pembanding korpus latih: 85% berada di level 2 dan 3</span>
+        <span class="num">Pembanding korpus IndoBloom-AI (mata kuliah AI): 85% berada di level 2 dan 3</span>
       </div>
       <div class="stack" id="stack" role="img" aria-label="Sebaran level"></div>
       <div class="legend" id="legend"></div>
@@ -463,7 +489,7 @@ tr.doubt{background:rgba(255,216,77,.12)}
       <div class="head"><div><h1>Cermin satu mata kuliah</h1><p>Seberapa dalam mata kuliah ini meminta mahasiswa berpikir? Satu capaian pembelajaran per baris.</p></div>
         <button class="sbtn" id="cmSample">Isi contoh</button></div>
       <label class="fl" for="cmText">CPMK satu mata kuliah</label>
-      <textarea id="cmText" rows="7"></textarea>
+      <textarea id="cmText" rows="7" placeholder="Tempel satu capaian per baris, atau tekan Isi contoh."></textarea>
       <p class="s">Berjalan di browser, tanpa API, dan tidak menyimpan data. Menutup halaman menghapus isian.</p>
       <div style="margin-top:12px"><button class="primary" id="cmGo">Lihat cermin</button></div>
       <p class="msg" id="cmMsg" role="alert"></p>
@@ -473,10 +499,18 @@ tr.doubt{background:rgba(255,216,77,.12)}
 
   <!-- ============ BEBAN ============ -->
   <section id="p-load" role="tabpanel" aria-labelledby="t-load" hidden style="display:none;gap:20px">
+    <div class="card pad about">
+      <h2>Cara membaca tab ini</h2>
+      <details><summary>Apa itu beban berpikir</summary><p>Beban di sini artinya seberapa tinggi tingkat berpikir yang diminta sebuah mata kuliah, bukan jumlah jam belajar atau banyaknya tugas. Tab ini menjawab: dari mata kuliah semester ini, mana yang paling menuntut mahasiswa berpikir tingkat tinggi?</p></details>
+      <details><summary>Cara menghitungnya</summary><p>Setiap kalimat CPMK diberi level L2 sampai L6. Level semua kalimat dalam satu mata kuliah dirata-rata menjadi skor mata kuliah. Indeks semester adalah rata-rata skor semua mata kuliah, dengan bobot SKS. Contoh: (5,50 × 4 SKS + 2,50 × 3 SKS) ÷ 7 = 4,21. Kolom "Dihitung" adalah jumlah kalimat yang ikut dihitung, dan "Perlu dicek" adalah kalimat yang modelnya kurang yakin sehingga tidak ikut dihitung. Tanda "-" berarti tidak ada kalimat yang bisa dihitung.</p></details>
+      <details><summary>Gunanya untuk dosen atau prodi</summary><p>Melihat apakah satu semester terlalu berat atau terlalu ringan dari sisi berpikir, dan apakah ada mata kuliah yang jauh lebih menuntut daripada yang lain.</p></details>
+      <details><summary>Batasannya</summary><p>Ini indikator relatif dan belum divalidasi. Angka 4,21 bukan 4,21 jam dan bukan persentase kesulitan. Pakai untuk membandingkan mata kuliah satu sama lain, bukan sebagai nilai mutlak.</p></details>
+    </div>
     <div class="card pad">
       <div class="head"><div><h1>Beban berpikir satu semester</h1><p>Bandingkan tuntutan berpikir sampai 8 mata kuliah.</p></div>
         <button class="sbtn" id="bbSample">Isi contoh</button></div>
-      <p class="upnote note"><b>Ini indikator relatif tuntutan berpikir, bukan jam belajar, dan belum divalidasi.</b> Kalimat yang ditandai “perlu dicek” tidak dihitung dalam skor. Skor mata kuliah adalah rata-rata level (L2 = 2 sampai L6 = 6).</p>
+      <p class="upnote note"><b>Skor ini membandingkan seberapa tinggi tingkat berpikir yang diminta CPMK tiap mata kuliah.</b></p>
+      <p class="s"><b>Batasan:</b> bukan ukuran jam belajar atau tingkat kesulitan. Belum divalidasi oleh dosen.</p>
       <p class="s">Berjalan di browser, tanpa API, dan tidak menyimpan data. Menutup halaman menghapus isian.</p>
     </div>
     <div id="bbList" style="display:grid;gap:12px"></div>
@@ -496,7 +530,7 @@ tr.doubt{background:rgba(255,216,77,.12)}
         <h2>Seberapa bisa status dipercaya</h2>
         <div style="margin-top:8px">
           <div class="kv"><span class="muted">Status Yakin</span><b style="color:var(--sage)">sekitar 9 dari 10 benar</b></div>
-          <div class="kv"><span class="muted">Status Perlu dicek</span><b style="color:var(--amber)">sekitar 6 dari 10 benar</b></div>
+          <div class="kv"><span class="muted">Perlu dicek (selisih tipis)</span><b style="color:var(--amber)">sekitar 6 dari 10 benar</b></div>
         </div>
         <p class="muted" style="font-size:13px;margin:10px 0 0">Status ditentukan oleh selisih skor dua level teratas.</p>
       </div>
@@ -799,7 +833,7 @@ function renderSingle(){
     '<span class="mono muted num" style="font-size:12px">selisih skor <b style="color:var(--ink)">'+fmt(p.margin)+'</b></span></div></div>';
   h+='<p class="sent">'+hl(t,p.range)+'</p><p class="why">'+esc(p.reason)+'</p>';
   if(tg&&p.level&&tg!==p.level)
-    h+='<div class="align" role="status"><b>Selisih dengan targetmu.</b> Kamu menargetkan L'+tg+' ('+LEVELS[tg].n+'), tetapi model membacanya di L'+p.level+' ('+LEVELS[p.level].n+').</div>';
+    h+='<div class="align" role="status"><b>Beda target.</b> Kamu menargetkan L'+tg+' ('+LEVELS[tg].n+'), tetapi teks ini terbaca di L'+p.level+' ('+LEVELS[p.level].n+'). Cek apakah kata kerjanya memang menuntut level itu.</div>';
   h+='<div class="scores"><div class="t"><span>Skor tiap level</span><span>Ini skor model, bukan peluang yang sudah dikalibrasi</span></div>';
   for(let l=6;l>=2;l--){const pc=Math.round(p.scores[l]*100);
     h+='<div class="srow'+(l===p.level?' top':'')+'" style="'+cv(l)+'"><span class="nm">L'+l+' '+LEVELS[l].n+'</span><span class="tr"><span class="fl2" style="display:block;width:'+pc+'%"></span></span><span class="pc">'+pc+'%</span></div>';}
@@ -812,8 +846,18 @@ function renderSingle(){
     for(let l=2;l<=6;l++) h+='<button data-t="'+l+'" aria-pressed="false"'+(l===p.level?' disabled':'')+'>L'+l+' '+LEVELS[l].n+'</button>';
     h+='</div><div id="rwout"><p class="s" style="margin:0">Pilih level tujuan. Kata kerja utama diganti lalu kalimat diuji ulang.</p></div>';
   } else h+='<p class="s" style="margin:0">Belum ada kata kerja yang bisa diganti.</p>';
+  if(p.level) h+='<div class="cpwrap"><button class="plain" id="cpAI" type="button">Salin perintah untuk AI</button><span class="s" id="cpMsg" role="status" style="margin:0"></span></div><p class="s">Penggantian kata kerja di atas tidak memahami makna seluruh kalimat. Untuk menulis ulang seluruh kalimat, tempel perintah ini ke AI pilihanmu, lalu periksa hasilnya di sini.</p>';
   h+='<p class="s">Diuji dengan model yang sama, bukan oleh pakar. Baca ulang supaya maknanya tetap benar.</p></div></div>';
   $('#result').innerHTML=h;
+  const cpb=$('#cpAI'); if(cpb) cpb.addEventListener('click',()=>{
+    const pr=document.querySelector('#seg [aria-pressed=true]'), m=$('#cpMsg');
+    if(!pr){m.textContent='Pilih level tujuan dulu.';return;}
+    const L=+pr.dataset.t;
+    const txt='Tulis ulang capaian pembelajaran berikut agar menuntut kemampuan level '+LEVELS[L].n+' (L'+L+', Taksonomi Bloom revisi). Pertahankan topik dan konteks mata kuliahnya, ubah tugas yang diminta dari mahasiswa, bukan hanya kata kerjanya. Beri 3 alternatif kalimat dalam bahasa yang sama dengan kalimat asli, singkat, satu kalimat tiap alternatif.\n\nKalimat asli: '+cur.t;
+    const done=()=>{m.textContent='Tersalin. Tempel ke AI pilihanmu.';};
+    const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(_){m.textContent='Gagal menyalin. Salin manual: '+txt;}ta.remove();};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,fb); else fb();
+  });
   const seg=$('#seg'); if(seg) seg.addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b||b.disabled) return;
     seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -1065,7 +1109,7 @@ function start(data){
   initModel(data);
   controls.forEach(c=>c.disabled=false);
   $('#loadbox').hidden=true;
-  renderSingle(); $('#batch').value=DEFAULT_BATCH; runBatch(); renumber();
+  $('#result').innerHTML='<p class="muted" style="margin:0">Hasil muncul di sini. Pilih salah satu contoh atau tulis kalimatmu, lalu tekan Periksa.</p>'; stairSet(null,null); renderBatch(); renumber();
 }
 let embedded=null; try{const e=document.getElementById('model-data'); if(e&&e.textContent.trim()) embedded=JSON.parse(e.textContent);}catch(err){}
 (embedded?Promise.resolve(embedded):fetch('model.json').then(r=>{if(!r.ok) throw new Error(r.status); return r.json();})).then(start).catch(()=>{
