@@ -204,6 +204,22 @@ p.s{font-size:13px;color:var(--muted);margin:8px 0 0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:700px){table.m td:first-child{width:100%}}
+.ladder{margin:22px 0 4px}
+.ladder .steps{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:end;height:168px}
+.ladder .step{position:relative;background:#EFECE6;border-radius:3px 3px 0 0}
+.ladder .step.on{background:var(--c)}
+.ladder .step.goal{outline:2px dashed var(--accent);outline-offset:-2px}
+.ladder .step em{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:500 11px var(--mono);font-style:normal;color:var(--accent)}
+.ladder .step.on.goal{outline-color:var(--stabilo)}
+.ladder .step.on em{color:#fff}
+.ladder .climb{position:absolute;max-width:100%;background:var(--stabilo);color:var(--ink);font-weight:600;font-size:16px;padding:3px 10px;border-radius:3px;white-space:nowrap}
+.ladder .climb.unsure{background:#fff;border:2px dashed var(--amber)}
+.ladder .names{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px;font-size:12px;color:var(--muted);text-align:center}
+.ladder .names i{font-style:normal}
+.ladder .names .on{color:var(--ink);font-weight:600}
+.ladder figcaption{margin-top:10px;font-size:17px;font-weight:600}
+.dominant{font-size:40px}
+@media (max-width:700px){.ladder .names i{display:none}.dominant{font-size:30px}}
 </style>
 </head>
 <body>
@@ -638,9 +654,8 @@ function renderSingle(){
     (p.level?'L'+p.level+' '+LEVELS[p.level].n:'Belum terbaca')+'</div></div>'+
     '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">'+stTag(p.status)+
     '<span class="mono muted num" style="font-size:12px">selisih skor <b style="color:var(--ink)">'+fmt(p.margin)+'</b></span></div></div>';
+  h+=ladderHTML(p,tg,t);
   h+='<p class="sent">'+hl(t,p.range)+'</p><p class="why">'+esc(p.reason)+'</p>';
-  if(tg&&p.level&&tg!==p.level)
-    h+='<div class="align" role="status"><b>Selisih dengan targetmu.</b> Kamu menargetkan L'+tg+' ('+LEVELS[tg].n+'), tetapi model membacanya di L'+p.level+' ('+LEVELS[p.level].n+').</div>';
   h+='<div class="scores"><div class="t"><span>Skor tiap level</span><span>Ini skor model, bukan peluang yang sudah dikalibrasi</span></div>';
   for(let l=6;l>=2;l--){const pc=Math.round(p.scores[l]*100);
     h+='<div class="srow'+(l===p.level?' top':'')+'" style="'+cv(l)+'"><span class="nm">L'+l+' '+LEVELS[l].n+'</span><span class="tr"><span class="fl2" style="display:block;width:'+pc+'%"></span></span><span class="pc">'+pc+'%</span></div>';}
@@ -655,6 +670,7 @@ function renderSingle(){
   } else h+='<p class="s" style="margin:0">Belum ada kata kerja yang bisa diganti.</p>';
   h+='<p class="s">Diuji dengan model yang sama, bukan oleh pakar. Baca ulang supaya maknanya tetap benar.</p></div></div>';
   $('#result').innerHTML=h;
+  climb(p.level);
   const seg=$('#seg'); if(seg) seg.addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b||b.disabled) return;
     seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -897,6 +913,28 @@ $('#bbOut').addEventListener('click',e=>{
   download('beban.csv',out);
 });
 addCourse(); addCourse();
+
+/* ---------------- tangga Bloom: kata kerja naik ke levelnya ---------------- */
+const tinggiAnak=i=>28+i*22;
+function ladderHTML(p,target,text){
+  const k=p.level-2, kata=p.range?text.slice(p.range[0],p.range[1]):'?';
+  let h='<figure class="ladder"><div class="steps">';
+  for(let i=0;i<5;i++) h+='<div class="step'+(i===k?' on':'')+(target===i+2?' goal':'')+'" style="'+cv(i+2)+';height:'+tinggiAnak(i)+'px">'+(target===i+2?'<em>target</em>':'')+'</div>';
+  h+='<span class="climb'+(p.status==='yakin'?'':' unsure')+'" style="left:'+k*25+'%;bottom:'+(tinggiAnak(k)+6)+'px;transform:translateX(-'+k*25+'%)">'+esc(kata)+'</span></div><div class="names">';
+  for(let l=2;l<=6;l++) h+='<span'+(l===p.level?' class="on"':'')+'>L'+l+'<i> '+LEVELS[l].n+'</i></span>';
+  let cap=(p.status==='yakin'?'Kalimat ini berhenti di ':'Kalimat ini mungkin berhenti di ')+'L'+p.level+' '+LEVELS[p.level].n;
+  if(target){const d=target-p.level;
+    cap+=d===0?', tepat di targetmu.':', '+Math.abs(d)+' anak tangga '+(d>0?'di bawah':'di atas')+' targetmu (L'+target+').';
+  } else cap+='.';
+  return h+'</div><figcaption>'+cap+'</figcaption></figure>';
+}
+function climb(level){
+  const el=document.querySelector('.climb');
+  if(!el||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const frames=[];
+  for(let i=0;i<=level-2;i++) frames.push({left:i*25+'%',bottom:(tinggiAnak(i)+6)+'px',transform:'translateX(-'+i*25+'%)'});
+  if(frames.length>1) el.animate(frames,{duration:220*(frames.length-1),easing:'ease-in-out'});
+}
 
 /* awal: muat model, baru aktifkan tombol */
 const controls=[...document.querySelectorAll('main button,main input')];
