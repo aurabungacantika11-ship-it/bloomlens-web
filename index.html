@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BloomLens AI</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --canvas:#F7F6F2; --surface:#FFFFFF; --soft:#FAF9F6; --hair:#E4E2DC; --hair-strong:#C9C6BD;
+  --ink:#141517; --muted:#575A60; --accent:#7A2E3A; --accent-dark:#63232D;
+  --sage:#245A44; --amber:#8A5A14; --stabilo:#FFD23F;
+  --l2:#8FA9C4; --l3:#5A82AD; --l4:#39638F; --l5:#244A70; --l6:#7A2E3A;
+  --l2t:#141517; --l3t:#141517; --l4t:#FFFFFF; --l5t:#FFFFFF; --l6t:#FFFFFF;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}
+::selection{background:rgba(122,46,58,.16)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+
+/* kepala */
+header.top{position:sticky;top:0;z-index:30;background:rgba(247,246,242,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--hair)}
+.wrap{max-width:1152px;margin:0 auto;padding:0 24px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+.brand b{font-weight:600;font-size:18px;letter-spacing:-.01em}
+.brand span.sub{font-size:12px;color:var(--muted);border-left:1px solid var(--hair);padding-left:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;border:1px solid var(--hair);background:#fff;
+  font:400 12px/1.3 var(--mono);color:var(--muted)}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+nav.tabs{display:flex;gap:24px;margin-bottom:-1px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 0;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+main{flex:1;width:100%;max-width:1152px;margin:0 auto;padding:24px;display:grid;gap:20px;align-content:start}
+.notice{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--hair);
+  border-radius:6px;padding:10px 16px;font-size:13px;color:var(--muted)}
+.notice strong{color:var(--ink);font-weight:500}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:6px}
+.pad{padding:24px}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+h1{font-size:19px;font-weight:600}
+h2{font-size:17px;font-weight:600}
+h3{font-size:14px;font-weight:600}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+.sbtn{background:var(--canvas);border:1px solid var(--hair);border-radius:4px;padding:6px 10px;font-size:13px;cursor:pointer}
+.sbtn:hover{background:#EFECE6}
+.field label,label.fl{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
+textarea,select{width:100%;background:var(--soft);border:1px solid var(--hair);border-radius:4px;padding:10px 14px;font-size:15px}
+textarea{resize:vertical;line-height:1.5}
+textarea:focus,select:focus{border-color:var(--accent);background:#fff;outline:2px solid rgba(122,46,58,.25);outline-offset:0}
+select{background:#fff}
+.formgrid{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:end;margin-top:14px}
+.primary{background:var(--accent);color:#fff;border:0;border-radius:4px;padding:9px 18px;font-weight:500;cursor:pointer}
+.primary:hover{background:var(--accent-dark)}
+.plain{background:#fff;border:1px solid var(--hair);border-radius:4px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.plain:hover{background:#EFECE6}
+.msg{margin:10px 0 0;min-height:1.4em;font-size:13px;color:var(--amber)}
+
+/* hasil periksa */
+.rhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--hair);padding-bottom:16px}
+.rhead small{display:block;font-size:12px;color:var(--muted)}
+.dominant{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-top:2px}
+.sent{font-size:19px;line-height:1.6;margin:18px 0 4px;max-width:70ch}
+mark.verb{background:linear-gradient(transparent 14%,var(--stabilo) 14%,var(--stabilo) 90%,transparent 90%);color:var(--ink);padding:0 .16em;margin:0 -.04em;border-radius:2px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:4px;font-size:13px;font-weight:500;border:1px solid;white-space:nowrap}
+.st.yakin{background:rgba(36,90,68,.08);color:var(--sage);border-color:rgba(36,90,68,.28)}
+.st.ragu,.st.cek{background:rgba(138,90,20,.1);color:var(--amber);border-color:rgba(138,90,20,.32)}
+.st svg{flex:none}
+.lvl{display:inline-block;padding:2px 10px;border-radius:4px;font-size:13px;font-weight:500;background:var(--c);color:var(--ct);white-space:nowrap}
+.align{margin-top:16px;border:1px solid rgba(122,46,58,.3);background:rgba(122,46,58,.05);border-radius:4px;padding:12px 16px;font-size:14px}
+.align b{color:var(--accent);font-weight:600}
+.why{margin:10px 0 0;color:#2b2e33;font-size:14px;max-width:70ch}
+.scores{margin-top:20px;display:grid;gap:8px}
+.scores .t{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:2px}
+.srow{display:grid;grid-template-columns:132px 1fr 44px;align-items:center;gap:12px;font-size:13px}
+.srow .tr{height:10px;background:#EFECE6;border-radius:2px;overflow:hidden}
+.srow .fl2{height:100%;background:var(--c);transition:width .2s}
+.srow.top .nm,.srow.top .pc{font-weight:600}
+.srow .pc{text-align:right;font-family:var(--mono);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;padding-top:20px;border-top:1px solid var(--hair)}
+.box{background:var(--soft);border:1px solid var(--hair);border-radius:4px;padding:16px}
+.box .cap{font-size:13px;font-weight:600;margin-bottom:8px}
+.box p.s{font-size:12px;color:var(--muted);margin:8px 0 0}
+.chip{display:inline-block;background:#fff;border:1px solid var(--hair);border-radius:4px;padding:2px 8px;font:400 12px var(--mono);margin:0 6px 6px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.seg button{border:1px solid var(--hair);background:#fff;border-radius:4px;padding:5px 10px;font-size:13px;cursor:pointer}
+.seg button:hover:not(:disabled){border-color:var(--ink)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rw .sent{font-size:16px;margin:0 0 6px}
+
+/* audit */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{padding:16px}
+.kpi small{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:26px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.warn{border-color:rgba(138,90,20,.4);background:rgba(138,90,20,.04)}
+.kpi.warn small,.kpi.warn b{color:var(--amber)}
+.stack{display:flex;height:12px;border-radius:2px;overflow:hidden;background:#EFECE6;margin:10px 0}
+.stack div{background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font:400 12px var(--mono);color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
+.tbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hair);background:var(--soft)}
+.tbar label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tbar input[type=checkbox],.opt input{accent-color:var(--accent);width:16px;height:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th{font-weight:500;font-size:13px;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--hair);background:#fff;white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--hair);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tr.doubt{background:rgba(138,90,20,.05)}
+td.k{min-width:300px}
+td.k .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+td.k button.lnk{background:none;border:0;padding:0;margin-top:4px;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer}
+td input[type=text]{width:100%;min-width:150px;background:#fff;border:1px solid var(--hair);border-radius:4px;padding:6px 8px;font-size:13px}
+.r{text-align:right}
+.opt{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.upnote{margin-top:10px;font-size:13px;color:var(--amber);background:rgba(138,90,20,.1);border:1px solid rgba(138,90,20,.28);border-radius:4px;padding:8px 12px}
+.upnote[hidden]{display:none}
+.filebtn{position:relative}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filebtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.emptyrow{padding:28px;text-align:center;color:var(--muted)}
+
+/* model */
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font:400 12px var(--mono)}
+.counts span{padding:3px 10px;border-radius:4px;background:var(--canvas);border:1px solid var(--hair)}
+.kv{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--hair)}
+.kv:last-of-type{border-bottom:0}
+.kv b{font-family:var(--mono);font-weight:600}
+table.m td:first-child{font-weight:500;width:32%}
+table.m td.v{font-family:var(--mono);white-space:nowrap}
+table.m td.n{color:var(--muted)}
+.f1{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;max-width:560px}
+.f1 li{display:grid;grid-template-columns:148px 1fr 52px;gap:12px;align-items:center;font-size:13px}
+.f1 .tr{height:10px;background:#EFECE6;border-radius:2px;overflow:hidden}
+.f1 .fl2{height:100%;background:var(--c)}
+.f1 b{font-family:var(--mono);font-size:12px;text-align:right}
+ul.lim{margin:10px 0 0;padding-left:20px;color:var(--muted);max-width:74ch}
+ul.lim li{margin-bottom:6px}
+footer{color:var(--muted);font-size:13px;max-width:1152px;margin:0 auto;padding:8px 24px 32px;width:100%}
+
+/* cermin dan beban */
+input[type=text].nm,input.sks{width:100%;background:var(--soft);border:1px solid var(--hair);border-radius:4px;padding:8px 12px}
+.mkgrid{display:grid;grid-template-columns:3fr 1fr;gap:12px;margin-bottom:12px}
+.item{border-top:1px solid var(--hair);padding:10px 0;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted)}
+.stack.tall{height:28px}
+.kpis.two-k{grid-template-columns:1fr 1fr}
+fieldset{border:0;border-top:1px solid var(--hair);margin:10px 0 0;padding:8px 0 0}
+fieldset legend{padding:0;float:left;width:100%;margin-bottom:6px;overflow-wrap:anywhere}
+fieldset .opt{margin-right:18px;clear:left}
+p.s{font-size:13px;color:var(--muted);margin:8px 0 0}
+.note{border-left:3px solid var(--accent)}
+.sent,td,.chip,.item{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .g3,.two,.formgrid{grid-template-columns:1fr}
+  .brand span.sub{display:none}
+}
+@media (max-width:700px){
+  .mkgrid{grid-template-columns:2fr 1fr}
+  table.sel tr:first-child{display:none}
+  table.sel tr{display:block;border-bottom:1px solid var(--hair);padding:8px 0}
+  table.sel td{border:0;padding:3px 0}
+  main{padding:16px}
+  .pad{padding:18px}
+  .wrap{padding:0 16px}
+  .pill{display:none}
+  nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;overflow:visible}
+  nav.tabs button{white-space:normal;text-align:center;font-size:14px;padding:10px 4px;line-height:1.25}
+  .srow{grid-template-columns:112px 1fr 40px}
+  .f1 li{grid-template-columns:120px 1fr 46px}
+  .dominant{font-size:24px}
+  .sent{font-size:18px}
+  .scroll{overflow:visible}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr.row{border:1px solid var(--hair);border-radius:6px;padding:12px 14px;margin:12px;width:auto}
+  tbody tr.row td{border:0;padding:5px 0}
+  td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+  td.no{color:var(--muted);font-weight:500}
+  td.no::before{content:'Kalimat '}
+  td.k{min-width:0}
+  td.r{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:700px){table.m td:first-child{width:100%}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <b>BloomLens AI</b>
+        <span class="sub">Audit capaian pembelajaran dengan taksonomi Bloom, level 2 sampai 6</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Bagian aplikasi">
+      <button role="tab" id="t-single" aria-selected="true" aria-controls="p-single">Periksa kalimat</button>
+      <button role="tab" id="t-batch" aria-selected="false" aria-controls="p-batch" tabindex="-1">Audit mata kuliah</button>
+      <button role="tab" id="t-mirror" aria-selected="false" aria-controls="p-mirror" tabindex="-1">Cermin</button>
+      <button role="tab" id="t-load" aria-selected="false" aria-controls="p-load" tabindex="-1">Beban</button>
+      <button role="tab" id="t-model" aria-selected="false" aria-controls="p-model" tabindex="-1">Model dan batasan</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <noscript><div class="upnote">Halaman ini memerlukan JavaScript.</div></noscript>
+  <div class="card pad" id="loadbox" role="status">Memuat model...</div>
+
+  <!-- ============ PERIKSA KALIMAT ============ -->
+  <section id="p-single" role="tabpanel" aria-labelledby="t-single" style="display:grid;gap:20px">
+    <div class="card pad">
+      <div class="head">
+        <div>
+          <h1>Periksa satu capaian pembelajaran</h1>
+          <p>Tempel kalimat berbahasa Indonesia, Inggris, atau campuran. Kata kerja utama akan ditandai.</p>
+        </div>
+        <div class="btnrow" role="group" aria-label="Contoh kalimat">
+          <button class="sbtn" data-sample="id">Indonesia</button>
+          <button class="sbtn" data-sample="en">English</button>
+          <button class="sbtn" data-sample="mix">Campuran</button>
+          <button class="sbtn" data-sample="amb">Kasus ambigu</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cpmk">Teks capaian pembelajaran</label>
+        <textarea id="cpmk" rows="3">Mahasiswa mampu menjelaskan kelebihan dan kekurangan tiga algoritma klasifikasi serta memilih yang paling tepat.</textarea>
+      </div>
+      <div class="formgrid">
+        <div class="field">
+          <label for="target">Level yang kamu targetkan (boleh dikosongkan)</label>
+          <select id="target">
+            <option value="">Tidak ditentukan</option>
+            <option value="2">L2 Memahami</option>
+            <option value="3">L3 Menerapkan</option>
+            <option value="4">L4 Menganalisis</option>
+            <option value="5" selected>L5 Mengevaluasi</option>
+            <option value="6">L6 Mencipta</option>
+          </select>
+        </div>
+        <div class="btnrow" style="flex-wrap:nowrap">
+          <button class="primary" id="go" style="flex:1">Periksa</button>
+          <button class="plain" id="reset">Reset</button>
+        </div>
+      </div>
+      <p class="msg" id="msg" role="alert"></p>
+    </div>
+
+    <div class="card pad" id="result" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ AUDIT MATA KULIAH ============ -->
+  <section id="p-batch" role="tabpanel" aria-labelledby="t-batch" hidden style="display:none;gap:20px">
+    <div class="card pad">
+      <div class="head">
+        <div>
+          <h1>Audit daftar capaian satu mata kuliah</h1>
+          <p>Tempel satu kalimat per baris, atau unggah berkas CSV atau TXT (maksimal 1 MB, 200 baris).</p>
+        </div>
+        <div class="btnrow">
+          <button class="sbtn" id="sampleBatch">Isi contoh mata kuliah</button>
+          <label class="sbtn filebtn">Unggah CSV atau TXT<input type="file" id="file" accept=".csv,.txt"></label>
+        </div>
+      </div>
+      <label class="fl" for="batch">Daftar capaian pembelajaran</label>
+      <textarea id="batch" rows="6"></textarea>
+      <div class="upnote" id="upnote" hidden></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:14px">
+        <label class="opt"><input type="checkbox" id="strip" checked> Hapus awalan nomor atau label, misalnya "CPMK-1:"</label>
+        <button class="primary" id="goBatch">Analisis semua</button>
+      </div>
+      <p class="msg" id="msgBatch" role="alert"></p>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi"><small>Total capaian</small><b id="kTotal">0</b></div>
+      <div class="card kpi"><small>Level 2 dan 3</small><b id="kLow">0%</b></div>
+      <div class="card kpi"><small>Level 4 sampai 6</small><b id="kHigh">0%</b></div>
+      <div class="card kpi warn"><small>Perlu dicek</small><b id="kDoubt">0</b></div>
+    </div>
+
+    <div class="card pad" style="padding:18px 20px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)">
+        <span style="font-weight:500;color:var(--ink)">Sebaran level mata kuliah</span>
+        <span class="num">Pembanding korpus latih: 85% berada di level 2 dan 3</span>
+      </div>
+      <div class="stack" id="stack" role="img" aria-label="Sebaran level"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <div class="tbar">
+        <label><input type="checkbox" id="onlyDoubt"> <span>Hanya yang perlu dicek (<b class="num" id="dCount">0</b>)</span></label>
+        <button class="plain" id="dl" style="font-size:13px;padding:6px 12px">Unduh hasil (CSV)</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>No</th><th>Capaian pembelajaran</th><th>Level</th><th>Status</th><th class="r">Selisih skor</th><th>Catatan dosen</th><th class="r">Aksi</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CERMIN ============ -->
+  <section id="p-mirror" role="tabpanel" aria-labelledby="t-mirror" hidden style="display:none;gap:20px">
+    <div class="card pad">
+      <div class="head"><div><h1>Cermin satu mata kuliah</h1><p>Seberapa dalam mata kuliah ini meminta mahasiswa berpikir? Satu capaian pembelajaran per baris.</p></div>
+        <button class="sbtn" id="cmSample">Isi contoh</button></div>
+      <label class="fl" for="cmText">CPMK satu mata kuliah</label>
+      <textarea id="cmText" rows="7"></textarea>
+      <p class="s">Berjalan di browser, tanpa API, dan tidak menyimpan data. Menutup halaman menghapus isian.</p>
+      <div style="margin-top:12px"><button class="primary" id="cmGo">Lihat cermin</button></div>
+      <p class="msg" id="cmMsg" role="alert"></p>
+    </div>
+    <div id="cmOut" style="display:grid;gap:20px"></div>
+  </section>
+
+  <!-- ============ BEBAN ============ -->
+  <section id="p-load" role="tabpanel" aria-labelledby="t-load" hidden style="display:none;gap:20px">
+    <div class="card pad">
+      <div class="head"><div><h1>Beban berpikir satu semester</h1><p>Bandingkan tuntutan berpikir sampai 8 mata kuliah.</p></div>
+        <button class="sbtn" id="bbSample">Isi contoh</button></div>
+      <p class="upnote note"><b>Ini indikator relatif tuntutan berpikir, bukan jam belajar, dan belum divalidasi.</b> Kalimat yang ditandai “perlu dicek” tidak dihitung dalam skor. Skor mata kuliah adalah rata-rata level (L2 = 2 sampai L6 = 6).</p>
+      <p class="s">Berjalan di browser, tanpa API, dan tidak menyimpan data. Menutup halaman menghapus isian.</p>
+    </div>
+    <div id="bbList" style="display:grid;gap:12px"></div>
+    <div class="btnrow"><button class="plain" id="bbAdd">Tambah mata kuliah</button><button class="primary" id="bbGo">Hitung beban</button></div>
+    <div id="bbOut" style="display:grid;gap:20px" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ MODEL DAN BATASAN ============ -->
+  <section id="p-model" role="tabpanel" aria-labelledby="t-model" hidden style="display:none;gap:20px">
+    <div class="g3">
+      <div class="card pad">
+        <h2>IndoBloom-AI: 910 kalimat dari 19 institusi</h2>
+        <p class="muted" style="margin:8px 0 0;max-width:70ch">Dari 953 baris awal, enam grup kalimat identik yang berlabel bertentangan dibuang (12 baris), dan duplikat murni disisakan satu (31 baris). Model hanya membaca teks kalimat. Kolom anotasi seperti kata kerja utama tidak dipakai, supaya jawaban tidak bocor ke model.</p>
+        <div class="counts num"><span>L2: 319</span><span>L3: 455</span><span>L4: 35</span><span>L5: 25</span><span>L6: 76</span></div>
+      </div>
+      <div class="card pad">
+        <h2>Seberapa bisa status dipercaya</h2>
+        <div style="margin-top:8px">
+          <div class="kv"><span class="muted">Status Yakin</span><b style="color:var(--sage)">sekitar 9 dari 10 benar</b></div>
+          <div class="kv"><span class="muted">Status Perlu dicek</span><b style="color:var(--amber)">sekitar 6 dari 10 benar</b></div>
+        </div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Status ditentukan oleh selisih skor dua level teratas.</p>
+      </div>
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <div style="padding:14px 24px;border-bottom:1px solid var(--hair)"><h3>Hasil evaluasi (model: TF-IDF, kata kerja tertinggi, regresi logistik)</h3></div>
+      <div class="scroll"><table class="m">
+        <tbody>
+          <tr><td>Validasi silang 5 lipatan, 5 pengacakan</td><td class="v">0,743 ± 0,010</td><td class="n">Macro-F1. Pembanding paling sederhana (hanya TF-IDF) mendapat 0,659.</td></tr>
+          <tr><td>Satu institusi ditahan sebagai data uji</td><td class="v">0,714 vs 0,726</td><td class="n">Angka kedua milik model yang hanya memakai kata kerja. Di kampus baru, model sederhana itu sedikit lebih unggul.</td></tr>
+          <tr><td>Per bahasa</td><td class="v">0,748 / 0,739 / 0,677</td><td class="n">Indonesia, campuran, Inggris. Kalimat Inggris paling lemah.</td></tr>
+          <tr><td>Level 4 (Menganalisis)</td><td class="v">0,519</td><td class="n">Level paling lemah. Pada kalimat Inggris, level 4 hanya punya 7 contoh.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="card pad">
+      <h2>Ketepatan per level</h2>
+      <ul class="f1" id="f1"></ul>
+    </div>
+
+    <div class="card pad">
+      <h2>Eksperimen Selaras (tidak dipasang)</h2>
+      <p class="muted" style="margin:8px 0 0;max-width:74ch">Selaras mencoba menebak level Bloom (L1–L6) <b>soal ujian</b> secara otomatis. Diuji pada 79 soal:</p>
+      <div style="overflow-x:auto"><table class="sel">
+        <tr><th>Cara</th><th>Tepat</th><th>Selisih paling banyak satu level</th></tr>
+        <tr><td data-l="Cara">Aturan kata perintah</td><td data-l="Tepat">22%</td><td data-l="Dalam satu level">25%</td></tr>
+        <tr><td data-l="Cara">gemini-3.5-flash-lite</td><td data-l="Tepat">39%</td><td data-l="Dalam satu level">61–62%</td></tr>
+        <tr><td data-l="Cara">Selalu menjawab L1</td><td data-l="Tepat">28%</td><td data-l="Dalam satu level">46%</td></tr>
+        <tr><td data-l="Cara">Selalu menjawab L2</td><td data-l="Tepat">18%</td><td data-l="Dalam satu level">61%</td></tr>
+      </table></div>
+      <ul class="lim">
+        <li>Label berasal dari <b>satu penilai yang mengisinya cepat</b>.</li>
+        <li>Model yang lebih besar belum diuji.</li>
+        <li><b>Keputusan desain:</b> level soal belum bisa divonis otomatis, jadi arahnya beralih ke alat bantu dosen: alat menampilkan gambaran dan menandai yang meragukan, dosen yang memutuskan.</li>
+      </ul>
+    </div>
+
+    <div class="card pad">
+      <h2>Data dan privasi</h2>
+      <p class="muted" style="margin:8px 0 0;max-width:74ch">Model dilatih dari korpus IndoBloom-AI (lisensi CC BY 4.0, Zenodo, DOI 10.5281/zenodo.20372936). Perhitungan berjalan di browser; kalimat yang kamu tulis tidak dikirim ke mana pun dan tidak disimpan.</p>
+    </div>
+
+    <div class="card pad">
+      <h2>Batasan yang perlu diingat</h2>
+      <ul class="lim">
+        <li>Model hanya mengenal level 2 sampai 6. Level 1 tidak ada di data latih.</li>
+        <li>Label berasal dari anotasi korpus, belum divalidasi pakar kurikulum.</li>
+        <li>Model dilatih pada kalimat berpola "Mahasiswa mampu ...". Soal ujian berpola lain, jadi jangan dipakai di sana.</li>
+        <li>Model bisa terbawa topik mata kuliah, bukan hanya kata kerjanya.</li>
+        <li>Saran penggantian kata kerja diuji ulang dengan model yang sama, belum oleh pakar.</li>
+        <li>Hasil adalah bantuan untuk dosen, bukan keputusan akhir.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>BloomLens AI. Final Project AI Engineering Batch 14.</footer>
+
+<script>
+/*ENGINE-START  port bl.py (parse, VerbMax, suggest) dan perhitungan model. Diuji di Node terhadap Python. */
+const LV=['L2','L3','L4','L5','L6'];
+const RANK={L2:0,L3:1,L4:2,L5:3,L6:4};
+const NAMA={L2:'Memahami',L3:'Menerapkan',L4:'Menganalisis',L5:'Mengevaluasi',L6:'Mencipta'};
+const words=s=>new Set(s.split(' '));
+const MODAL=words('mampu dapat bisa can will able capable');
+const CONJ=words('dan and serta atau or ,');
+const SKIP=words('untuk to of be able mampu dapat bisa mau akan harus juga lebih sangat dengan properly effectively efficiently independently critically correctly systematically mandiri sistematis kritis efektif efisien tepat benar baik cepat terampil mahir');
+const SUBJECT=words('mahasiswa mahasiswi peserta students student participants participant lulusan course the');
+const ME_NOUN=words('metode metodologi mesin media memori mekanisme mekatronika mekanika menu meter mental medis mengenai menengah berbagai bermacam berdasarkan berbasis berupa bertujuan berkaitan terhadap terkait');
+const ID_MARK=words('mampu dapat mahasiswa dan yang untuk dengan serta atau dalam pada');
+const EN_ME=words('measure memorize mention merge meet mesh mediate memorise bear bernoulli');
+const PREFIX=/^(memper|mem|meng|meny|men|me|ber|ter)[a-z\-]{3,}$/;
+
+function skipFillers(toks,i){
+  while(i<toks.length){ if(toks[i]==='secara') i+=2; else if(SKIP.has(toks[i])) i+=1; else break; }
+  return i;
+}
+function parse(text,known){
+  const toks=text.toLowerCase().match(/[a-zA-Z\-]+|,/g)||[];
+  let start=0; const m=toks.findIndex(t=>MODAL.has(t));
+  if(m>=0) start=m+1; else while(start<toks.length&&SUBJECT.has(toks[start])) start++;
+  const i0=skipFillers(toks,start);
+  if(i0>=toks.length||toks[i0]===',') return [];
+  const verbs=[toks[i0]]; let j=i0+1; const limit=Math.min(toks.length,i0+12);
+  while(j<limit){
+    if(CONJ.has(toks[j])){
+      const k=skipFillers(toks,j+1);
+      if(k<toks.length&&((known&&known.has(toks[k]))||(PREFIX.test(toks[k])&&!ME_NOUN.has(toks[k])))){verbs.push(toks[k]);j=k;}
+    }
+    j++;
+  }
+  return verbs;
+}
+
+let M=null;
+function initModel(data){
+  M={thr:data.margin_thr,classes:data.classes,coef:data.coef,intercept:data.intercept,idf:data.idf,meta:data.meta,
+     vocab:new Map(data.vocab.map((t,i)=>[t,i])),
+     map:new Map(Object.entries(data.verbmax.map)),
+     counts:new Map(Object.entries(data.verbmax.counts)),
+     known:new Set(data.verbmax.known)};
+  if(M.classes.join()!==LV.join()) throw new Error('Urutan kelas model tidak sesuai');
+}
+/* fitur jarang: Map indeks -> nilai. TF-IDF (1+ln tf, idf, norma L2) lalu one-hot VerbMax. */
+function features(text){
+  const tk=text.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu)||[];
+  const tf=new Map();
+  const add=t=>{const i=M.vocab.get(t); if(i!==undefined) tf.set(i,(tf.get(i)||0)+1);};
+  tk.forEach(add);
+  for(let i=0;i+1<tk.length;i++) add(tk[i]+' '+tk[i+1]);
+  const x=new Map(); let norm=0;
+  for(const [i,c] of tf){const v=(1+Math.log(c))*M.idf[i]; x.set(i,v); norm+=v*v;}
+  norm=Math.sqrt(norm);
+  if(norm>0) for(const [i,v] of x) x.set(i,v/norm);
+  const ls=parse(text,M.known).map(v=>M.map.get(v)).filter(Boolean);
+  const n=M.vocab.size;
+  x.set(ls.length?n+RANK[ls.reduce((a,b)=>RANK[b]>RANK[a]?b:a)]:n+LV.length,1);
+  return x;
+}
+function proba(text){
+  const x=features(text);
+  const z=M.coef.map((w,k)=>{let s=M.intercept[k]; for(const [i,v] of x) s+=w[i]*v; return s;});
+  const mx=Math.max(...z), e=z.map(v=>Math.exp(v-mx)), tot=e.reduce((a,b)=>a+b,0);
+  return e.map(v=>v/tot);
+}
+/* meniru \b pada re Python (Unicode): batas antara huruf/angka/_ dan yang bukan */
+const W='[\\p{L}\\p{N}_]', B='(?:(?<='+W+')(?!'+W+')|(?<!'+W+')(?='+W+'))';
+const bounded=(w,flags)=>new RegExp(B+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/-/g,'\\x2d')+B,flags);
+const findWord=(text,w)=>{const m=bounded(w,'iu').exec(text); return m?[m.index,m.index+m[0].length]:null;};
+function driver(verbs){
+  const mapped=verbs.filter(v=>M.map.has(v));
+  if(!mapped.length) return verbs[0];
+  const top=Math.max(...mapped.map(v=>RANK[M.map.get(v)]));
+  return mapped.find(v=>RANK[M.map.get(v)]===top);
+}
+/* kontrak HANDOFF */
+function predict(text){
+  const p=proba(text);
+  const order=[0,1,2,3,4].sort((a,b)=>p[b]-p[a]);
+  const [a,b]=order, margin=p[a]-p[b];
+  const verbs=parse(text,M.known);
+  const reasons=[];
+  if(margin<M.thr) reasons.push('model ragu antara '+LV[a]+' '+NAMA[LV[a]]+' dan '+LV[b]+' '+NAMA[LV[b]]);
+  const unknown=verbs.filter(v=>!M.map.has(v));
+  if(unknown.length) reasons.push('model belum mengenal kata kerja '+unknown.map(w=>'“'+w+'”').join(', '));
+  if(!verbs.length) reasons.push('kata kerja utamanya tidak ditemukan');
+  const known=verbs.filter(v=>M.map.has(v));
+  const status=!known.length?'cek':reasons.length?'ragu':'yakin';
+  const scores={}; p.forEach((v,i)=>scores[i+2]=v);
+  return {level:a+2,status:status,range:verbs.length?findWord(text,driver(verbs)):null,
+    verbs:verbs.map(w=>({w:w,level:M.map.has(w)?+M.map.get(w)[1]:null})),
+    scores:scores,margin:margin,
+    reason:reasons.length?'Perlu dicek: '+reasons.join('; ')+'.':
+      'Model cukup yakin. Kata kerja yang dikenal: '+known.map(w=>w+' ('+M.map.get(w)+')').join(', ')+'.'};
+}
+const isIndonesian=text=>(text.toLowerCase().match(/[a-zA-Z\-]+/g)||[]).some(t=>ID_MARK.has(t));
+const verbIsIndonesian=v=>PREFIX.test(v)&&!EN_ME.has(v);
+function suggestions(text,target,k=3){
+  const li='L'+target, verbs=parse(text,M.known);
+  if(!verbs.length) return [];
+  const old=driver(verbs), idn=isIndonesian(text)||verbIsIndonesian(old);
+  const cands=[];
+  for(const [v,cn] of M.counts){
+    const n=Object.values(cn).reduce((a,b)=>a+b,0), c=cn[li]||0;
+    if(v===old||n<3||c/n<0.6||verbIsIndonesian(v)!==idn) continue;
+    cands.push({pur:c/n,n:n,v:v});
+  }
+  cands.sort((x,y)=>y.pur-x.pur||y.n-x.n||(x.v<y.v?1:x.v>y.v?-1:0));
+  const out=[];
+  for(const {v} of cands.slice(0,12)){
+    const at=findWord(text,old); if(!at) continue;
+    const first=text[at[0]];
+    const rep=first!==first.toLowerCase()?v[0].toUpperCase()+v.slice(1).toLowerCase():v;
+    const t=text.slice(0,at[0])+rep+text.slice(at[1]);
+    const p=proba(t); let best=0; p.forEach((q,i)=>{if(q>p[best]) best=i;});
+    out.push({text:t,old:old,new:v,level:best+2,hit:LV[best]===li,prob:p[RANK[li]],range:[at[0],at[0]+rep.length]});
+  }
+  out.sort((x,y)=>(y.hit-x.hit)||(y.prob-x.prob));
+  return out.slice(0,k);
+}
+function suggest(text,target){ const s=suggestions(text,target,1); return s.length?{text:s[0].text,level:s[0].level,range:s[0].range}:null; }
+
+/* ---- Cermin dan Beban (dipindah dari versi Streamlit) ---- */
+const MAX_CHARS=600, MAX_ROWS=200;
+const BULLET=/^\s*[-•*·–—]+\s+/;
+const NUMLBL=/^\s*(?:(?:sub[-\s]?)?cpmk|cpl|clo|lo)?[-\s]?\d{1,2}(?:\.\d{1,2})*\s*[:.)]\s*(?=[A-Za-z])/i;
+function prepare(lines){
+  const out=[]; let short=0, trunc=0;
+  for(let s of lines){
+    s=s.split(/\s+/).filter(Boolean).join(' ');
+    for(let i=0;i<2;i++){const s2=s.replace(BULLET,'').replace(NUMLBL,''); if(s2===s) break; s=s2;}
+    s=s.trim(); if(!s) continue;
+    if(s.split(' ').length<3){short++;continue;}
+    if(s.length>MAX_CHARS){s=s.slice(0,MAX_CHARS);trunc++;}
+    out.push(s);
+  }
+  const over=Math.max(0,out.length-MAX_ROWS);
+  return {lines:out.slice(0,MAX_ROWS),short:short,trunc:trunc,over:over};
+}
+function reading(cnt,n,k){
+  const hi=cnt[4]+cnt[5]+cnt[6];
+  let t=hi*3<n?'Sebagian besar capaian meminta mahasiswa memahami dan menerapkan.':
+    hi*3>2*n?'Sebagian besar capaian meminta mahasiswa menganalisis, mengevaluasi, atau mencipta.':
+    'Capaiannya campuran antara dasar (L2–L3) dan tingkat tinggi (L4–L6).';
+  if(k) t+=' '+k+' dari '+n+' kalimat perlu dicek dulu, jadi angka ini masih bisa berubah.';
+  return t;
+}
+const YAKIN={Belum:0,Sebagian:0.5,Yakin:1};
+function weakest(rows,answers){
+  const per={}, mean={};
+  rows.forEach((r,i)=>{if(answers[i]) (per[r.p.level]=per[r.p.level]||[]).push(YAKIN[answers[i]]);});
+  for(const l in per) mean[l]=per[l].reduce((a,b)=>a+b,0)/per[l].length;
+  const min=Math.min(...Object.values(mean));
+  return {per:per,mean:mean,low:Object.keys(mean).map(Number).filter(l=>mean[l]===min)};
+}
+function courseScore(rows){
+  const u=rows.filter(r=>r.p.status==='yakin').map(r=>r.p.level);
+  return u.length?u.reduce((a,b)=>a+b,0)/u.length:null;
+}
+function semesterIndex(list){
+  const u=list.filter(c=>c.score!==null), tot=u.reduce((a,c)=>a+c.sks,0);
+  return tot?u.reduce((a,c)=>a+c.sks*c.score,0)/tot:null;
+}
+/* sel yang diawali = + - @ tab atau CR dinetralkan agar tidak dibaca sebagai rumus */
+function cell(v){
+  let s=String(v==null?'':v);
+  if(typeof v!=='number'&&/^[=+\-@\t\r]/.test(s)) s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+const toCSV=rows=>'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n');
+/*ENGINE-END*/
+
+const LEVELS={2:{n:'Memahami'},3:{n:'Menerapkan'},4:{n:'Menganalisis'},5:{n:'Mengevaluasi'},6:{n:'Mencipta'}};
+
+/* ---------------- tampilan ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl=(t,r)=>!r?esc(t):esc(t.slice(0,r[0]))+'<mark class="verb">'+esc(t.slice(r[0],r[1]))+'</mark>'+esc(t.slice(r[1]));
+const cv=l=>'--c:var(--l'+l+');--ct:var(--l'+l+'t)';
+const lvTag=l=>'<span class="lvl" style="'+cv(l)+'">L'+l+' '+LEVELS[l].n+'</span>';
+const ic='<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">';
+const stTag=s=>s==='yakin'
+  ?'<span class="st yakin">'+ic+'<path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Yakin</span>'
+  :'<span class="st ragu">'+ic+'<path d="M7 2v6M7 11v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Perlu dicek</span>';
+const fmt=n=>(n<0?'-':'+')+Math.abs(n).toFixed(2).replace('.',',');
+
+const SAMPLES={
+  id:{t:'Mahasiswa mampu menjelaskan kelebihan dan kekurangan tiga algoritma klasifikasi serta memilih yang paling tepat.',g:5},
+  en:{t:'Students will be able to evaluate database indexing strategies and critique query execution plans.',g:5},
+  mix:{t:'Mahasiswa mampu menganalisis bottleneck pada microservices dan mendesain arsitektur observability.',g:6},
+  amb:{t:'Mahasiswa mampu mengkaji peran sistem informasi dalam mendukung pengambilan keputusan organisasi.',g:4}
+};
+document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{
+  const s=SAMPLES[b.dataset.sample]; $('#cpmk').value=s.t; $('#target').value=s.g; renderSingle();
+}));
+$('#go').addEventListener('click',renderSingle);
+$('#reset').addEventListener('click',()=>{$('#cpmk').value='';$('#target').value='';$('#msg').textContent='';
+  $('#result').innerHTML='<p class="muted" style="margin:0">Hasil muncul di sini. Pilih salah satu contoh atau tulis kalimatmu, lalu tekan Periksa.</p>';});
+
+let cur=null;
+function renderSingle(){
+  const t=$('#cpmk').value.trim(), msg=$('#msg');
+  if(t.length<12){msg.textContent='Tulis minimal satu kalimat lengkap, misalnya: "Mahasiswa mampu menjelaskan ...".';$('#cpmk').focus();return;}
+  msg.textContent='';
+  const p=predict(t), tg=+$('#target').value||null; cur={t:t,p:p};
+  let h='<div class="rhead"><div><small>Level dominan</small><div class="dominant">'+
+    (p.level?'L'+p.level+' '+LEVELS[p.level].n:'Belum terbaca')+'</div></div>'+
+    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">'+stTag(p.status)+
+    '<span class="mono muted num" style="font-size:12px">selisih skor <b style="color:var(--ink)">'+fmt(p.margin)+'</b></span></div></div>';
+  h+='<p class="sent">'+hl(t,p.range)+'</p><p class="why">'+esc(p.reason)+'</p>';
+  if(tg&&p.level&&tg!==p.level)
+    h+='<div class="align" role="status"><b>Selisih dengan targetmu.</b> Kamu menargetkan L'+tg+' ('+LEVELS[tg].n+'), tetapi model membacanya di L'+p.level+' ('+LEVELS[p.level].n+').</div>';
+  h+='<div class="scores"><div class="t"><span>Skor tiap level</span><span>Ini skor model, bukan peluang yang sudah dikalibrasi</span></div>';
+  for(let l=6;l>=2;l--){const pc=Math.round(p.scores[l]*100);
+    h+='<div class="srow'+(l===p.level?' top':'')+'" style="'+cv(l)+'"><span class="nm">L'+l+' '+LEVELS[l].n+'</span><span class="tr"><span class="fl2" style="display:block;width:'+pc+'%"></span></span><span class="pc">'+pc+'%</span></div>';}
+  h+='</div><div class="two"><div class="box"><div class="cap">Kata kerja yang terbaca</div>';
+  h+=p.verbs.length?p.verbs.map(v=>'<span class="chip">'+esc(v.w)+' ('+(v.level?'L'+v.level:'belum dikenal')+')</span>').join(''):'<span style="color:var(--amber);font-size:13px">Belum ada kata kerja yang dikenal</span>';
+  h+='<p class="s">Model hanya membaca teks kalimat.</p></div>';
+  h+='<div class="box rw"><div class="cap">Saran penulisan ulang kata kerja</div>';
+  if(p.level){
+    h+='<div class="seg" id="seg">';
+    for(let l=2;l<=6;l++) h+='<button data-t="'+l+'" aria-pressed="false"'+(l===p.level?' disabled':'')+'>L'+l+' '+LEVELS[l].n+'</button>';
+    h+='</div><div id="rwout"><p class="s" style="margin:0">Pilih level tujuan. Kata kerja utama diganti lalu kalimat diuji ulang.</p></div>';
+  } else h+='<p class="s" style="margin:0">Belum ada kata kerja yang bisa diganti.</p>';
+  h+='<p class="s">Diuji dengan model yang sama, bukan oleh pakar. Baca ulang supaya maknanya tetap benar.</p></div></div>';
+  $('#result').innerHTML=h;
+  const seg=$('#seg'); if(seg) seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b||b.disabled) return;
+    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    const r=suggest(cur.t,+b.dataset.t);
+    $('#rwout').innerHTML=r?'<p class="sent">'+hl(r.text,r.range)+'</p><p class="s" style="margin:0;font-size:12px;color:var(--muted)">Diuji ulang: terbaca L'+r.level+(r.level===+b.dataset.t?', sesuai tujuan.':', belum sesuai tujuan.')+'</p>':'<p class="s" style="margin:0">Belum ada kata kerja pengganti yang cocok untuk level itu.</p>';
+  });
+}
+
+/* tab */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function openTab(t){
+  tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;
+    const p=document.getElementById(x.getAttribute('aria-controls')); p.hidden=!on; p.style.display=on?'grid':'none';});
+  window.scrollTo(0,0);
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>openTab(t));
+  t.addEventListener('keydown',e=>{let j=null;
+    if(e.key==='ArrowRight')j=(i+1)%tabs.length; if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;
+    if(j!==null){e.preventDefault();tabs[j].focus();openTab(tabs[j]);}});
+});
+
+/* audit */
+const DEFAULT_BATCH=[
+ 'Mahasiswa mampu menjelaskan konsep dasar basis data relasional.',
+ 'Mahasiswa mampu memahami prinsip transaksi dan kontrol konkurensi.',
+ 'Mahasiswa mampu menerapkan normalisasi pada rancangan basis data.',
+ 'Mahasiswa mampu menganalisis kebutuhan data suatu organisasi dan menyusun ERD.',
+ 'Mahasiswa mampu mengevaluasi kinerja query dan merancang indeks yang sesuai.',
+ 'Mahasiswa mampu mengembangkan aplikasi sederhana yang terhubung ke basis data.',
+ 'Mahasiswa mampu mengkaji peran basis data dalam sistem informasi organisasi.',
+ 'Mahasiswa memiliki wawasan yang luas tentang sistem informasi.'
+].join('\n');
+let recs=[]; const open=new Set();
+function runBatch(){
+  const strip=$('#strip').checked;
+  const lines=$('#batch').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,200);
+  if(!lines.length){$('#msgBatch').textContent='Tempel dulu daftar kalimatnya, satu kalimat per baris. Atau tekan Isi contoh mata kuliah.';return;}
+  $('#msgBatch').textContent=''; open.clear(); Object.keys(notes).forEach(k=>delete notes[k]);
+  recs=lines.map((raw,i)=>{
+    const t=strip?raw.replace(/^(\d+[.)]|cpmk[-_\s]?\d+\s*:?)\s*/i,''):raw;
+    const text=t||raw, p=predict(text);
+    return {no:i+1,text:text,p:p};
+  });
+  renderBatch();
+}
+function renderBatch(){
+  const n=recs.length, cnt={2:0,3:0,4:0,5:0,6:0};
+  recs.forEach(r=>{if(r.p.level)cnt[r.p.level]++;});
+  const low=cnt[2]+cnt[3], high=cnt[4]+cnt[5]+cnt[6], doubt=recs.filter(r=>r.p.status!=='yakin').length;
+  $('#kTotal').textContent=n; $('#kLow').textContent=n?Math.round(low/n*100)+'%':'0%';
+  $('#kHigh').textContent=n?Math.round(high/n*100)+'%':'0%'; $('#kDoubt').textContent=doubt; $('#dCount').textContent=doubt;
+  $('#stack').innerHTML=''; $('#legend').innerHTML='';
+  for(let l=2;l<=6;l++){
+    if(cnt[l]) $('#stack').insertAdjacentHTML('beforeend','<div style="'+cv(l)+';width:'+(cnt[l]/n*100)+'%" title="L'+l+' '+LEVELS[l].n+': '+cnt[l]+'"></div>');
+    $('#legend').insertAdjacentHTML('beforeend','<span><i style="'+cv(l)+'"></i>L'+l+': '+cnt[l]+'</span>');
+  }
+  const list=$('#onlyDoubt').checked?recs.filter(r=>r.p.status!=='yakin'):recs;
+  const tb=$('#tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="7" class="emptyrow">'+(n?'Tidak ada baris yang cocok dengan filter.':'Belum ada hasil. Isi daftar di atas lalu tekan Analisis semua.')+'</td></tr>';return;}
+  tb.innerHTML=list.map(r=>{
+    const ex=open.has(r.no);
+    return '<tr class="row'+(r.p.status!=='yakin'?' doubt':'')+'"><td class="no mono muted num" style="font-size:12px">'+r.no+'</td>'+
+      '<td class="k" data-l="Capaian pembelajaran"><div class="'+(ex?'':'clamp')+'">'+hl(r.text,r.p.range)+'</div>'+
+        '<button class="lnk" data-x="'+r.no+'">'+(ex?'Sembunyikan teks penuh':'Lihat teks penuh')+'</button></td>'+
+      '<td data-l="Level">'+(r.p.level?lvTag(r.p.level):'-')+'</td>'+
+      '<td data-l="Status">'+stTag(r.p.status)+'</td>'+
+      '<td class="r mono num" data-l="Selisih skor" style="font-size:12px">'+fmt(r.p.margin)+'</td>'+
+      '<td data-l="Catatan dosen"><input type="text" data-n="'+r.no+'" aria-label="Catatan dosen untuk kalimat '+r.no+'" value="'+esc(notes[r.no]||'')+'"></td>'+
+      '<td class="r"><button class="plain" style="font-size:12px;padding:5px 10px" data-c="'+r.no+'">Salin ke Periksa</button></td></tr>';
+  }).join('');
+}
+const notes={};
+$('#tbody').addEventListener('input',e=>{const n=e.target.dataset.n; if(n) notes[n]=e.target.value;});
+$('#tbody').addEventListener('click',e=>{
+  const x=e.target.dataset.x, c=e.target.dataset.c;
+  if(x){const k=+x; open.has(k)?open.delete(k):open.add(k); renderBatch(); return;}
+  if(c){const r=recs.find(q=>q.no===+c); if(!r) return;
+    $('#cpmk').value=r.text; $('#target').value=r.p.level||''; renderSingle(); openTab(tabs[0]);}
+});
+$('#onlyDoubt').addEventListener('change',renderBatch);
+$('#goBatch').addEventListener('click',runBatch);
+$('#sampleBatch').addEventListener('click',()=>{$('#batch').value=DEFAULT_BATCH;$('#upnote').hidden=true;runBatch();});
+
+/* unggah: pembaca CSV yang benar (tanda kutip dan koma di dalam kalimat) */
+function parseCSV(s){
+  const rows=[]; let row=[],f='',q=false;
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){ if(c==='"'){ if(s[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f='';}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&s[i+1]==='\n') i++; row.push(f);f='';rows.push(row);row=[]; }
+    else f+=c;
+  }
+  if(f.length||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+$('#file').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0]; if(!file) return;
+  const note=$('#upnote');
+  if(file.size>1024*1024){note.textContent='Berkas "'+file.name+'" lebih dari 1 MB.';note.hidden=false;return;}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let txt=String(rd.result||'').replace(/^\ufeff/,''), lines;
+    if(/\.csv$/i.test(file.name)){
+      const rows=parseCSV(txt); let col=0, start=0;
+      const hi=rows.length?rows[0].findIndex(c=>/^(cpmk|capaian|kalimat|teks|text|outcome|deskripsi|description|clo)[\w ()-]{0,25}$/i.test(c.trim())):-1;
+      if(hi>=0){col=hi;start=1;lines=rows.slice(start).map(r=>(r[col]||'').trim()).filter(Boolean);}
+      else lines=txt.split(/\r?\n/).map(s=>s.trim().replace(/^"(.*)"$/,'$1').replace(/""/g,'"')).filter(Boolean);
+    } else lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    $('#batch').value=lines.join('\n');
+    note.textContent='Memuat '+lines.length+' baris dari '+file.name+'.'; note.hidden=false;
+    runBatch();
+  };
+  rd.readAsText(file); e.target.value='';
+});
+
+/* unduh hasil audit */
+$('#dl').addEventListener('click',()=>{
+  if(!recs.length) return;
+  const head=['No','Kalimat','Level','Nama level','Status','Selisih skor','Alasan','Catatan dosen'];
+  const rows=[head];
+  recs.forEach(r=>rows.push([r.no,r.text,r.p.level?'L'+r.p.level:'',r.p.level?LEVELS[r.p.level].n:'',
+    r.p.status==='yakin'?'Yakin':'Perlu dicek',r.p.margin.toFixed(2),r.p.reason,notes[r.no]||'']));
+  download('hasil_audit_bloomlens.csv',rows);
+});
+
+/* grafik F1 per level */
+const F1={2:.873,3:.860,4:.519,5:.745,6:.721};
+$('#f1').innerHTML=Object.keys(F1).map(l=>'<li style="'+cv(l)+'"><span>L'+l+' '+LEVELS[l].n+'</span><span class="tr"><span class="fl2" style="display:block;width:'+F1[l]*100+'%"></span></span><b>'+F1[l].toFixed(3).replace('.',',')+'</b></li>').join('');
+
+/* ---------------- unduh ---------------- */
+function download(name,rows){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([toCSV(rows)],{type:'text/csv;charset=utf-8'})); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const statusTxt=p=>p.status==='yakin'?'Yakin':'Perlu dicek';
+const classify=lines=>lines.map(t=>({text:t,p:predict(t)}));
+const flagList=(rows,extra)=>rows.map(r=>'<div class="item">'+esc(r.text)+'<small>'+(extra?esc(r.name)+' · ':'')+'L'+r.p.level+' '+LEVELS[r.p.level].n+' · '+esc(r.p.reason)+'</small></div>').join('');
+const bar=(label,frac,l,right)=>'<li style="'+cv(l)+'"><span>'+esc(label)+'</span><span class="tr"><span class="fl2" style="display:block;width:'+(frac*100)+'%"></span></span><b>'+esc(right)+'</b></li>';
+
+/* ---------------- cermin ---------------- */
+let cm=null;
+function runCermin(){
+  const q=prepare($('#cmText').value.split(/\r?\n/));
+  if(!q.lines.length){cm=null;$('#cmOut').innerHTML='';$('#cmMsg').textContent='Tulis minimal satu capaian pembelajaran (3 kata atau lebih).';return;}
+  $('#cmMsg').textContent='';
+  const rows=classify(q.lines), n=rows.length, cnt={2:0,3:0,4:0,5:0,6:0};
+  rows.forEach(r=>cnt[r.p.level]++);
+  const flagged=rows.filter(r=>r.p.status!=='yakin'), k=flagged.length, lo=cnt[2]+cnt[3], pc=x=>Math.round(x/n*100)+'%';
+  cm={rows:rows,answers:new Array(n).fill('')};
+  let h='<div class="card pad"><h3>Sebaran level</h3><div class="stack tall" role="img" aria-label="Sebaran level">';
+  for(let l=2;l<=6;l++) if(cnt[l]) h+='<div style="'+cv(l)+';width:'+(cnt[l]/n*100)+'%" title="L'+l+': '+cnt[l]+'"></div>';
+  h+='</div><div class="legend">';
+  for(let l=2;l<=6;l++) h+='<span><i style="'+cv(l)+'"></i>L'+l+' '+LEVELS[l].n+': '+cnt[l]+' ('+pc(cnt[l])+')</span>';
+  h+='</div></div><div class="kpis two-k"><div class="card kpi"><small>Dasar (L2–L3)</small><b>'+lo+' ('+pc(lo)+')</b></div>'+
+     '<div class="card kpi"><small>Tingkat tinggi (L4–L6)</small><b>'+(n-lo)+' ('+pc(n-lo)+')</b></div></div>'+
+     '<div class="card pad"><p style="margin:0">'+esc(reading(cnt,n,k))+'</p><p class="s">Level adalah tebakan model, bukan penilaian mutu mata kuliah.</p>'+
+     (q.short+q.over+q.trunc?'<p class="s">'+(q.short+q.over)+' baris dilewati, '+q.trunc+' kalimat dipotong.</p>':'')+
+     (k?'<h3 style="margin-top:14px">Kalimat yang perlu dicek ('+k+')</h3>'+flagList(flagged):'')+'</div>'+
+     '<div class="card pad"><label class="opt"><input type="checkbox" id="cmStudent"> Mode mahasiswa: nilai keyakinanmu</label><div id="cmQ" hidden>';
+  rows.forEach((r,i)=>{h+='<fieldset><legend>'+(i+1)+'. '+esc(r.text)+' (L'+r.p.level+(r.p.status!=='yakin'?' · level perlu dicek':'')+')</legend>'+
+    Object.keys(YAKIN).map(a=>'<label class="opt"><input type="radio" name="cm'+i+'" data-i="'+i+'" value="'+a+'"> '+a+'</label>').join('')+'</fieldset>';});
+  h+='<div id="cmSum" aria-live="polite"></div></div></div><div><button class="plain" id="cmDl">Unduh hasil (CSV)</button></div>';
+  $('#cmOut').innerHTML=h; summarize();
+}
+function summarize(){
+  const s=weakest(cm.rows,cm.answers), filled=cm.answers.filter(Boolean).length;
+  if(!filled){$('#cmSum').innerHTML='<p class="s">Pilih keyakinan pada minimal satu kalimat.</p>';return;}
+  let h='<h3 style="margin-top:14px">Ringkasan per level</h3><ul class="f1">';
+  for(let l=2;l<=6;l++) if(s.per[l]) h+=bar('L'+l+' '+LEVELS[l].n+' ('+s.per[l].length+')',s.mean[l],l,Math.round(s.mean[l]*100)+'%');
+  h+='</ul><p class="s">Belum = 0%, Sebagian = 50%, Yakin = 100%. Terisi '+filled+' dari '+cm.rows.length+'.</p>';
+  const vals=Object.values(s.mean);
+  h+=vals.length>1&&new Set(vals).size===1?'<p>Belum ada level yang menonjol lebih lemah.</p>':
+    '<p><b>Level terlemah:</b> '+s.low.map(l=>'L'+l+' '+LEVELS[l].n).join(', ')+'.</p>';
+  $('#cmSum').innerHTML=h;
+}
+$('#cmGo').addEventListener('click',runCermin);
+$('#cmSample').addEventListener('click',()=>{$('#cmText').value=DEFAULT_BATCH.split('\n').slice(0,7).join('\n');runCermin();});
+$('#cmText').addEventListener('input',()=>{cm=null;$('#cmOut').innerHTML='';});
+$('#cmOut').addEventListener('change',e=>{
+  if(e.target.id==='cmStudent'){$('#cmQ').hidden=!e.target.checked;return;}
+  if(e.target.dataset.i!==undefined){cm.answers[+e.target.dataset.i]=e.target.value;summarize();}
+});
+$('#cmOut').addEventListener('click',e=>{
+  if(e.target.id!=='cmDl'||!cm) return;
+  download('cermin.csv',[['Capaian pembelajaran','Level','Status','Alasan','Keyakinan mahasiswa']].concat(
+    cm.rows.map((r,i)=>[r.text,'L'+r.p.level,statusTxt(r.p),r.p.status==='yakin'?'':r.p.reason,cm.answers[i]])));
+});
+
+/* ---------------- beban ---------------- */
+const MAX_MK=8; let mkSeq=0, bb=null;
+const CONTOH_MK=[['Basis Data',3,'Mahasiswa mampu menjelaskan konsep dasar basis data relasional.\nMahasiswa mampu menerapkan normalisasi pada rancangan basis data.'],
+  ['Rekayasa Perangkat Lunak',4,'Mahasiswa mampu merancang dan mengembangkan aplikasi mobile sederhana.\nMahasiswa mampu mengevaluasi kinerja model klasifikasi.']];
+const clearBeban=()=>{bb=null;$('#bbOut').innerHTML='';};
+function renumber(){
+  const all=[...document.querySelectorAll('.mk')];
+  all.forEach((m,i)=>{m.querySelector('h3').textContent='Mata kuliah '+(i+1);m.querySelector('.del').hidden=all.length===1;});
+  $('#bbAdd').disabled=all.length>=MAX_MK;
+}
+function addCourse(name,sks,text){
+  if(document.querySelectorAll('.mk').length>=MAX_MK) return;
+  const id=++mkSeq, d=document.createElement('div'); d.className='card pad mk';
+  d.innerHTML='<div class="head"><h3></h3><button class="sbtn del">Hapus</button></div><div class="mkgrid"><div><label class="fl" for="n'+id+'">Nama</label><input type="text" id="n'+id+'" class="nm" maxlength="80"></div>'+
+    '<div><label class="fl" for="s'+id+'">SKS</label><input type="number" id="s'+id+'" class="sks" min="1" max="24" step="1"></div></div>'+
+    '<label class="fl" for="t'+id+'">Daftar CPMK (satu per baris)</label><textarea id="t'+id+'" class="cp" rows="4"></textarea>';
+  d.querySelector('.nm').value=name||''; d.querySelector('.sks').value=sks||3; d.querySelector('.cp').value=text||'';
+  d.querySelector('.del').addEventListener('click',()=>{d.remove();clearBeban();renumber();});
+  $('#bbList').appendChild(d); renumber();
+}
+function runBeban(){
+  const res=[...document.querySelectorAll('.mk')].map((m,i)=>{
+    const sks=Math.min(24,Math.max(1,Math.round(+m.querySelector('.sks').value)||1)); m.querySelector('.sks').value=sks;
+    const rows=classify(prepare(m.querySelector('.cp').value.split(/\r?\n/)).lines);
+    return {name:m.querySelector('.nm').value.trim()||'Mata kuliah '+(i+1),sks:sks,rows:rows,score:courseScore(rows)};
+  });
+  res.sort((a,b)=>(b.score===null?-1:b.score)-(a.score===null?-1:a.score));
+  const idx=semesterIndex(res); bb={res:res,idx:idx};
+  let h=idx===null?'<div class="upnote">Belum ada kalimat yang bisa dihitung. Isi CPMK, atau cek kalimat yang ditandai.</div>':
+    '<div class="card kpi"><small>Indeks semester (terbobot SKS, skala 2–6)</small><b id="bbIdx">'+idx.toFixed(2)+'</b></div>';
+  h+='<div class="card" style="overflow:hidden"><div class="tbar"><h3>Urutan dari tuntutan kognitif tertinggi</h3><button class="plain" id="bbDl">Unduh rincian (CSV)</button></div><div class="scroll"><table><thead><tr><th>Mata kuliah</th><th>SKS</th><th>Skor (2–6)</th><th>Dihitung</th><th>Perlu dicek</th></tr></thead><tbody>';
+  res.forEach(c=>{const used=c.rows.filter(r=>r.p.status==='yakin').length;
+    h+='<tr class="row"><td data-l="Mata kuliah">'+esc(c.name)+'</td><td data-l="SKS">'+c.sks+'</td><td data-l="Skor (2–6)">'+(c.score===null?'-':c.score.toFixed(2))+'</td><td data-l="Dihitung">'+used+'</td><td data-l="Perlu dicek">'+(c.rows.length-used)+'</td></tr>';});
+  h+='</tbody></table></div></div>';
+  if(res.some(c=>c.score===null)) h+='<p class="s">Mata kuliah bertanda “-” tidak punya kalimat yang bisa dihitung dan tidak masuk indeks.</p>';
+  const fl=[]; res.forEach(c=>c.rows.forEach(r=>{if(r.p.status!=='yakin') fl.push({name:c.name,text:r.text,p:r.p});}));
+  if(fl.length) h+='<div class="card pad"><h3>Tidak dihitung, perlu dicek ('+fl.length+')</h3>'+flagList(fl,true)+'<p class="s">Kalimat L4 lebih sulit dikenali model, jadi mengeluarkan yang ragu bisa menggeser skor.</p></div>';
+  $('#bbOut').innerHTML=h;
+}
+$('#bbAdd').addEventListener('click',()=>{addCourse();clearBeban();});
+$('#bbGo').addEventListener('click',runBeban);
+$('#bbSample').addEventListener('click',()=>{$('#bbList').innerHTML='';CONTOH_MK.forEach(c=>addCourse(...c));runBeban();});
+$('#bbList').addEventListener('input',clearBeban);
+$('#bbOut').addEventListener('click',e=>{
+  if(e.target.id!=='bbDl'||!bb) return;
+  const out=[['Mata kuliah','SKS','Capaian pembelajaran','Level','Status','Dihitung','Skor mata kuliah','Indeks semester']];
+  bb.res.forEach(c=>c.rows.forEach(r=>out.push([c.name,c.sks,r.text,'L'+r.p.level,statusTxt(r.p),r.p.status==='yakin'?'ya':'tidak',
+    c.score===null?'':+c.score.toFixed(2),bb.idx===null?'':+bb.idx.toFixed(2)])));
+  download('beban.csv',out);
+});
+addCourse(); addCourse();
+
+/* awal: muat model, baru aktifkan tombol */
+const controls=[...document.querySelectorAll('main button,main input')];
+controls.forEach(c=>c.disabled=true);
+function start(data){
+  initModel(data);
+  controls.forEach(c=>c.disabled=false);
+  $('#loadbox').hidden=true;
+  renderSingle(); $('#batch').value=DEFAULT_BATCH; runBatch(); renumber();
+}
+fetch('model.json').then(r=>{if(!r.ok) throw new Error(r.status); return r.json();}).then(start).catch(()=>{
+  $('#loadbox').innerHTML='<p style="margin:0 0 8px"><b>model.json belum bisa dimuat otomatis.</b> Ini biasa kalau halaman dibuka langsung dari folder. Pilih berkas model.json:</p><input type="file" id="modelFile" accept=".json" aria-label="Pilih model.json">';
+  $('#modelFile').addEventListener('change',e=>{
+    const rd=new FileReader();
+    rd.onload=()=>{try{start(JSON.parse(rd.result));}catch(err){$('#loadbox').insertAdjacentHTML('beforeend','<p class="msg">Berkas itu bukan model.json BloomLens.</p>');}};
+    if(e.target.files[0]) rd.readAsText(e.target.files[0]);
+  });
+});
+</script>
+</body>
+</html>
